@@ -438,6 +438,80 @@ export const nb = {
     description: 'Siden du ble sendt til, finnes ikke.',
     go_to_nav_klage: 'Gå til Klage og anke',
   },
+  case_file_error_page: {
+    attachment: {
+      not_found: {
+        title: 'Fant ikke vedlegget',
+        description: 'Vedlegget finnes ikke. Det kan ha blitt slettet.',
+      },
+      gone: {
+        title: 'Vedlegget er ikke lenger tilgjengelig',
+        description:
+          'Saken er sendt inn, og vedleggene er derfor slettet herfra. Vedleggene ble sendt inn sammen med saken. Du finner saken din på Min side.',
+      },
+      forbidden: {
+        title: 'Du har ikke tilgang til vedlegget',
+        description: 'Du har ikke en gyldig fullmakt for personen saken gjelder.',
+      },
+      unavailable: {
+        title: 'Vedlegget kan ikke vises',
+        description: 'Lenken kan være feil. Gå tilbake til saken og åpne vedlegget derfra.',
+      },
+      error: {
+        title: 'Noe gikk galt',
+        description: 'Vi kunne ikke hente vedlegget akkurat nå. Prøv igjen om litt.',
+      },
+    },
+    pdf: {
+      not_found: {
+        title: 'Fant ikke PDF-en',
+        description: 'PDF-en finnes ikke.',
+      },
+      gone: {
+        title: 'PDF-en er ikke lenger tilgjengelig',
+        description:
+          'Saken er sendt inn, og PDF-en er derfor ikke lenger tilgjengelig her. Du finner saken din på Min side.',
+      },
+      forbidden: {
+        title: 'Du har ikke tilgang til PDF-en',
+        description: 'Du har ikke en gyldig fullmakt for personen saken gjelder.',
+      },
+      unavailable: {
+        title: 'PDF-en kan ikke vises',
+        description: 'Gå tilbake til saken og prøv igjen.',
+      },
+      error: {
+        title: 'Noe gikk galt',
+        description: 'Vi kunne ikke hente PDF-en akkurat nå. Prøv igjen om litt.',
+      },
+    },
+    innsending_pdf: {
+      not_found: {
+        title: 'Fant ikke PDF-en',
+        description: 'PDF-en finnes ikke.',
+      },
+      gone: {
+        title: 'Saken er allerede sendt inn',
+        description:
+          'Saken er sendt inn digitalt, så du trenger ikke sende den i posten. Du finner saken din på Min side.',
+      },
+      forbidden: {
+        title: 'Du har ikke tilgang til PDF-en',
+        description: 'Du har ikke en gyldig fullmakt for personen saken gjelder.',
+      },
+      unavailable: {
+        title: 'PDF-en kan ikke vises',
+        description:
+          'Gå tilbake til saken og sjekk at alt er fylt ut og at vedleggene er lastet opp. Prøv deretter på nytt.',
+      },
+      error: {
+        title: 'Noe gikk galt',
+        description: 'Vi kunne ikke hente PDF-en akkurat nå. Prøv igjen om litt.',
+      },
+    },
+    try_again: 'Prøv igjen',
+    go_to_min_side: 'Gå til Min side',
+  },
   error_messages: {
     [ErrorMessageKeys.MAX_UPLOAD_SIZE]: `Filstørrelsen kan ikke være større enn ${MAX_SIZE_UPLOAD_MIB_SINGLE} MB.`,
     [ErrorMessageKeys.TOO_LARGE]: `Filstørrelsen kan ikke være større enn ${MAX_SIZE_UPLOAD_MIB_SINGLE} MB.`,
