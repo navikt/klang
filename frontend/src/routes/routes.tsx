@@ -11,7 +11,6 @@ import { LanguageRequired } from '@app/routes/language-required';
 import { LoginRequired } from '@app/routes/login-required';
 import { NavigationLogger } from '@app/routes/navigation-logger';
 import { NotFoundPage } from '@app/routes/not-found-page';
-import { RedirectEttersendelseKlage } from '@app/routes/redirect-ettersendelse-klage';
 import { sessionCaseRoutes } from '@app/routes/session-case-routes';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
@@ -23,18 +22,21 @@ export const Router = () => (
           <ErrorBoundary>
             <Routes>
               <Route path="/:lang" element={<LanguageRequired />}>
+                <Route index element={<NotFoundPage />} />
+
                 {/* Cases for logged in users. State lives in the case API. */}
-                <Route path="sak" element={<LoginRequired />}>
-                  <Route path=":id">
-                    <Route index element={<Navigate to="begrunnelse" replace />} />
-                    <Route path="begrunnelse" element={<CaseBegrunnelsePage />} />
-                    <Route path="oppsummering" element={<CaseOppsummeringPage />} />
-                    <Route path="innsending" element={<CaseInnsendingPage />} />
-                    <Route path="kvittering" element={<CaseKvitteringPage />} />
+                <Route path="sak">
+                  <Route index element={<NotFoundPage />} />
+                  <Route element={<LoginRequired />}>
+                    <Route path=":id">
+                      <Route index element={<Navigate to="begrunnelse" replace />} />
+                      <Route path="begrunnelse" element={<CaseBegrunnelsePage />} />
+                      <Route path="oppsummering" element={<CaseOppsummeringPage />} />
+                      <Route path="innsending" element={<CaseInnsendingPage />} />
+                      <Route path="kvittering" element={<CaseKvitteringPage />} />
+                    </Route>
                   </Route>
                 </Route>
-
-                <Route path="ettersendelse/klage/*" element={<RedirectEttersendelseKlage />} />
 
                 {sessionCaseRoutes()}
               </Route>

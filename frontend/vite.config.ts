@@ -12,6 +12,18 @@ export default defineConfig({
   server: {
     port: 8064,
     proxy: {
+      // Show the same overview of ytelser as dev on the index page.
+      '^/(\\?|$)': {
+        target: 'https://klage.intern.dev.nav.no',
+        changeOrigin: true,
+        headers: { Origin: 'https://klage.intern.dev.nav.no' },
+      },
+      // Legacy paths are redirected by the server (redirect-legacy-paths plugin). Case-insensitive, like the server.
+      '^/(?i:(nb|nn|en)/(ettersendelse/klage/[^/?]+(/[^/?]+)?/?|[^/?]+/(uinnlogget|ny)/[^/?]+(/[^?]*)?))(\\?|$)': {
+        target: 'https://klage.intern.dev.nav.no',
+        changeOrigin: true,
+        headers: { Origin: 'https://klage.intern.dev.nav.no' },
+      },
       '/api': {
         target: 'https://klage.intern.dev.nav.no',
         changeOrigin: true,
