@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from 'bun:test';
+import { mockLogger } from '@app/test/mock-logger';
 import Fastify from 'fastify';
 import fastifyPlugin from 'fastify-plugin';
 
@@ -8,9 +9,7 @@ const LOCAL_DEV_PLUGIN_ID = 'local-dev';
 
 const VALID_TOKEN = 'valid-token';
 
-mock.module('@app/logger', () => ({
-  getLogger: () => ({ debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }),
-}));
+mockLogger();
 const { getToken } = await import('@navikt/oasis');
 
 mock.module('@navikt/oasis', () => ({
