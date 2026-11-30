@@ -1,4 +1,4 @@
-import { getLogger, getTeamLogger } from '@app/logger';
+import { getLogger, getTeamLogger, type LogArgs, type Logger } from '@app/logger';
 import { FrontendEventTypes, Level, SessionAction } from '@app/plugins/frontend-log/types';
 import { Type, type TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import fastifyPlugin from 'fastify-plugin';
@@ -73,6 +73,19 @@ const DEFAULT_PROPS = {
 };
 
 const Default = Type.Object(DEFAULT_PROPS);
+
+const logAtLevel = (logger: Logger, level: Level, args: LogArgs) => {
+  switch (level) {
+    case Level.DEBUG:
+      return logger.debug(args);
+    case Level.INFO:
+      return logger.info(args);
+    case Level.WARN:
+      return logger.warn(args);
+    case Level.ERROR:
+      return logger.error(args);
+  }
+};
 const TeamLogDefault = Type.Object({ ...DEFAULT_PROPS, user_id });
 
 export const frontendLogPlugin = fastifyPlugin(
@@ -82,7 +95,7 @@ export const frontendLogPlugin = fastifyPlugin(
       .post('/frontend-log', { schema: { body: Type.Intersect([Default, LogEvent]) } }, (req, reply) => {
         const { level, message, ...data } = req.body;
 
-        log[level]({ msg: message, data });
+        logAtLevel(log, level, { msg: message, data });
 
         reply.status(200).send();
       })
@@ -92,7 +105,7 @@ export const frontendLogPlugin = fastifyPlugin(
         (req, reply) => {
           const { level, message, ...data } = req.body;
 
-          teamLog[level]({ msg: message, data });
+          logAtLevel(teamLog, level, { msg: message, data });
 
           reply.status(200).send();
         },
