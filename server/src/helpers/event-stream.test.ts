@@ -1,12 +1,9 @@
-import { afterEach, describe, expect, it, mock } from 'bun:test';
+import { afterEach, describe, expect, it } from 'bun:test';
 import { PassThrough } from 'node:stream';
+import { mockLogger } from '@app/test/mock-logger';
 import Fastify from 'fastify';
 
-const noop = () => undefined;
-
-mock.module('@app/logger', () => ({
-  getLogger: () => ({ debug: noop, info: noop, warn: noop, error: noop }),
-}));
+mockLogger();
 
 const { createGracefulEventStream, isEventStream } = await import('./event-stream');
 const { gracefulShutdown, resetShutdownState } = await import('@app/shutdown');

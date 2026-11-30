@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import type { AddressInfo } from 'node:net';
+import { mockLogger } from '@app/test/mock-logger';
 import Fastify from 'fastify';
 import fastifyPlugin from 'fastify-plugin';
 
@@ -12,9 +13,7 @@ const getIndexFile = (status: number | string) =>
 const CASE_ID = 'f9e8d7c6-1234-4abc-9def-0123456789ab';
 const ATTACHMENT_ID = '92c197cb-2677-4678-a345-e3c360990ce9';
 
-mock.module('@app/logger', () => ({
-  getLogger: () => ({ debug: () => undefined, info: () => undefined, warn: () => undefined, error: () => undefined }),
-}));
+mockLogger();
 const { getToken } = await import('@navikt/oasis');
 
 mock.module('@navikt/oasis', () => ({

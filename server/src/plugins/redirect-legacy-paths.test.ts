@@ -1,9 +1,8 @@
-import { describe, expect, it, mock } from 'bun:test';
+import { describe, expect, it } from 'bun:test';
+import { mockLogger } from '@app/test/mock-logger';
 import Fastify from 'fastify';
 
-mock.module('@app/logger', () => ({
-  getLogger: () => ({ info: () => undefined, warn: () => undefined, error: () => undefined }),
-}));
+mockLogger();
 
 const { redirectLegacyPathsPlugin } = await import('./redirect-legacy-paths');
 
