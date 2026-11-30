@@ -7,15 +7,18 @@ import { Type } from 'typebox';
 
 const log = getLogger('unleash-proxy-plugin');
 
+/** No dots or slashes, to prevent path traversal on the Unleash proxy. */
+const TOGGLE_NAME_PATTERN = '^[a-zA-Z0-9_-]+$';
+
 export const unleashProxyPlugin = fastifyPlugin(
   async (app) => {
     app
       .withTypeProvider<TypeBoxTypeProvider>()
       .get(
         '/feature-toggle/:toggle',
-        { schema: { params: Type.Object({ toggle: Type.String() }) } },
+        { schema: { params: Type.Object({ toggle: Type.String({ pattern: TOGGLE_NAME_PATTERN }) }) } },
         async (req, reply) => {
-          const toggleResponse = await fetch(`${UNLEASH_PROXY_URL}/${req.params.toggle}`, {
+          const toggleResponse = await fetch(`${UNLEASH_PROXY_URL}/${encodeURIComponent(req.params.toggle)}`, {
             method: 'QUERY',
             body: JSON.stringify({ appName: NAIS_APP_NAME, podName: NAIS_POD_NAME }),
           });

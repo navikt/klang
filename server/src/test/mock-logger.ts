@@ -1,7 +1,9 @@
 import { mock } from 'bun:test';
+import type { Logger } from '@app/logger';
 
 const noop = () => undefined;
-const logger = { debug: noop, info: noop, warn: noop, error: noop };
+/** The logger returned by the mocked `getLogger` and `getTeamLogger`. */
+export const testLogger: Logger = { debug: noop, info: noop, warn: noop, error: noop };
 
 /**
  * Mocks every export of `@app/logger`.
@@ -9,8 +11,8 @@ const logger = { debug: noop, info: noop, warn: noop, error: noop };
  */
 export const mockLogger = () => {
   mock.module('@app/logger', () => ({
-    getLogger: () => logger,
-    getTeamLogger: () => logger,
+    getLogger: () => testLogger,
+    getTeamLogger: () => testLogger,
     isSerializable: () => true,
   }));
 };

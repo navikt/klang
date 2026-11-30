@@ -34,7 +34,7 @@ export interface AnyObject {
   [key: string]: SerializableValue;
 }
 
-type LogArgs =
+export type LogArgs =
   | {
       msg?: string;
       trace_id?: string;
@@ -54,7 +54,7 @@ type LogArgs =
       data?: SerializableValue;
     };
 
-interface Logger {
+export interface Logger {
   debug: (args: LogArgs) => void;
   info: (args: LogArgs) => void;
   warn: (args: LogArgs) => void;
