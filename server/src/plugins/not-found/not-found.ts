@@ -27,6 +27,7 @@ const notFoundHandler = (req: FastifyRequest, reply: FastifyReply) => {
       url: req.url,
       referer: req.headers.referer ?? 'undefined',
       referrer: req.headers.referrer ?? 'undefined',
+      user_agent: req.headers['user-agent'] ?? 'undefined',
     },
   });
 
