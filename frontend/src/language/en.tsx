@@ -42,6 +42,7 @@ export const en: Translations = {
       },
     },
     begrunnelse: {
+      begrunnelse_og_vedlegg: 'Reason and attachments',
       loggedOutModal: {
         loggedOut: 'You have been logged out',
         login: 'Do you want to log in again?',
@@ -193,6 +194,7 @@ export const en: Translations = {
         logged_in: 'Review before you submit',
         not_logged_in: 'Review',
       },
+      error_title: 'You must go back and fix these errors before you can submit',
       submit_error: {
         [CaseType.KLAGE]: 'Failed to submit complaint. Unknown error.',
         [CaseType.ANKE]: 'Failed to submit appeal. Unknown error.',
@@ -535,6 +537,7 @@ export const en: Translations = {
     [ErrorMessageKeys.FILENAME_TOO_LONG]: `The file has a name that is too long. Try giving the file a name with a maximum of ${MAX_FILENAME_LENGTH} characters and upload again.`,
     download: 'Failed to download PDF. Please try again later.',
     could_not_add: 'Could not add',
+    attachment_missing: (tittel: string) => `The attachment "${tittel}" is missing. Upload it again.`,
     uploaded_files: 'Uploaded files',
     skjema: {
       title: 'Form is not complete',

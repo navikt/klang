@@ -31,7 +31,7 @@ interface Props {
   attachments: Attachment[];
   onDelete: (attachment: DeleteAttachmentParams) => void;
   caseId: string;
-  error: string | undefined;
+  error: string | { id: string; message: string }[] | undefined;
   isSent: boolean;
 }
 
@@ -43,10 +43,14 @@ export const AttachmentsSection = ({ attachments, onDelete, caseId, error, isSen
   const [attachmentsLoading, setAttachmentsLoading] = useState<boolean>(false);
   const [attachmentErrors, setAttachmentErrors] = useState<Errors>({});
 
+  const errorMessages = typeof error === 'string' ? [{ id: error, message: error }] : (error ?? []);
+
   const title = (
     <Label htmlFor={ATTACHMENTS_ID} as="label">
       {skjema.begrunnelse.attachments.title} ({attachments.length})
-      {error === undefined ? null : <ErrorMessage>{error}</ErrorMessage>}
+      {errorMessages.map((errorMessage) => (
+        <ErrorMessage key={errorMessage.id}>{errorMessage.message}</ErrorMessage>
+      ))}
     </Label>
   );
 

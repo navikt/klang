@@ -25,8 +25,7 @@ const useValidateCaseFn: ValidateFnFactory<Case> = (type: CaseType) => {
         isLoggedIn: true,
       });
 
-      errors[FormFieldsIds.FRITEKST] = error;
-      errors[FormFieldsIds.VEDLEGG] = error;
+      errors[FormFieldsIds.FRITEKST_ELLER_VEDLEGG] = error;
 
       return errors;
     },

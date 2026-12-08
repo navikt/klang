@@ -42,6 +42,7 @@ export const nn: Translations = {
       },
     },
     begrunnelse: {
+      begrunnelse_og_vedlegg: 'Grunngiving og vedlegg',
       loggedOutModal: {
         loggedOut: 'Du ser ut til å ha vorte logga ut',
         login: 'Vil du prøva å logga inn igjen?',
@@ -193,6 +194,7 @@ export const nn: Translations = {
         logged_in: 'Sjå over før du sender inn',
         not_logged_in: 'Sjå over',
       },
+      error_title: 'Du må gå tilbake og rette desse feila før du kan sende inn',
       submit_error: {
         [CaseType.KLAGE]: 'Klarte ikkje å sende inn klaga. Ukjent feil.',
         [CaseType.ANKE]: 'Klarte ikkje å sende inn anka. Ukjent feil.',
@@ -530,6 +532,7 @@ export const nn: Translations = {
     [ErrorMessageKeys.FILENAME_TOO_LONG]: `Fila har eit namn som er for langt. Prøv å gje fila eit namn på maksimum ${MAX_FILENAME_LENGTH} teikn og last opp igjen.`,
     download: 'Klarte ikkje å laste ned PDF. Ver venleg og prøv på nytt seinare.',
     could_not_add: 'Kunne ikkje leggje til',
+    attachment_missing: (tittel: string) => `Vedlegget «${tittel}» manglar. Last det opp på nytt.`,
     uploaded_files: 'Opplasta filer',
     skjema: {
       title: 'Feil i skjema',

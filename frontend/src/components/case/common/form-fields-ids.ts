@@ -7,6 +7,7 @@ export enum FormFieldsIds {
   SAKSNUMMER = 'saksnummer',
   FRITEKST = 'fritekst',
   VEDLEGG = 'vedlegg',
+  FRITEKST_ELLER_VEDLEGG = 'fritekstEllerVedlegg',
 }
 
 export const FORM_FIELDS_IDS = Object.values(FormFieldsIds);

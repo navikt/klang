@@ -10,10 +10,17 @@ import { SakenGjelderSummary } from '@app/components/case/innlogget/begrunnelse/
 import { SelectSakenGjelder } from '@app/components/case/innlogget/begrunnelse/select-saken-gjelder';
 import { CaseLoader } from '@app/components/case/innlogget/loader';
 import { DeleteCaseButton } from '@app/components/delete-case-button/delete-case-button';
-import { isApiError } from '@app/functions/is-api-error';
+import {
+  getMissingAttachments,
+  getVedtakDateErrorMessage,
+  isApiError,
+  isCaseIsAtKaMissing,
+  isFritekstOrVedleggMissing,
+  isVedtakDateInvalid,
+} from '@app/functions/is-api-error';
+import { isNotUndefined } from '@app/functions/is-not-type-guards';
 import { redirectToNav } from '@app/functions/redirect-to-nav';
-import { INITIAL_ERRORS } from '@app/hooks/errors/types';
-import { useCaseErrors } from '@app/hooks/errors/use-case-errors';
+import { type ErrorState, INITIAL_ERRORS } from '@app/hooks/errors/types';
 import { useUserRequired } from '@app/hooks/use-user';
 import { useLanguage } from '@app/language/use-language';
 import { useTranslation } from '@app/language/use-translation';
@@ -24,11 +31,12 @@ import {
   useDeleteCaseMutation,
   useResumeOrCreateCaseMutation,
   useUpdateCaseMutation,
+  useValidateCaseMutation,
 } from '@app/redux-api/case/api';
 import { type Case, CaseStatus, CaseType, type UpdateCaseFields } from '@app/redux-api/case/types';
 import { CenteredContainer } from '@app/styled-components/common';
 import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
-import { BodyLong, Button, GuidePanel, InfoCard, Loader, VStack } from '@navikt/ds-react';
+import { BodyLong, Button, Fieldset, GuidePanel, InfoCard, Loader, LocalAlert, VStack } from '@navikt/ds-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -43,7 +51,7 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
   const language = useLanguage();
   const { data: user } = useUserRequired();
 
-  const { skjema } = useTranslation();
+  const { skjema, error_messages, common } = useTranslation();
 
   const [updateCase, { isError, reset, error }] = useUpdateCaseMutation({ fixedCacheKey: data.id });
   const [deleteAttachment] = useDeleteAttachmentMutation();
@@ -51,15 +59,15 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
   const [, { isLoading: creatingOrResuming }] = useResumeOrCreateCaseMutation({
     fixedCacheKey: user?.folkeregisteridentifikator.identifikasjonsnummer,
   });
-  const validate = useCaseErrors(data.type);
+  const [validateCase] = useValidateCaseMutation();
 
   const [errors, setErrors] = useState(INITIAL_ERRORS);
-  const [isValid, setIsValid] = useState(false);
+  const [isValid, setIsValid] = useState(ValidationStatus.NOT_VALIDATED);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Reset errors and validation when language changes.
   useEffect(() => {
     setErrors(INITIAL_ERRORS);
-    setIsValid(false);
+    setIsValid(ValidationStatus.NOT_VALIDATED);
   }, [language]);
 
   useEffect(() => {
@@ -75,10 +83,36 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
 
     appEvent(AppEventEnum.CASE_SUBMIT);
 
-    const [_isValid, _errors] = validate(data);
+    const { error: validationError } = await validateCase(data.id);
+
+    const caseIsAtKaError = isCaseIsAtKaMissing(validationError) ? error_messages.skjema.case_is_at_ka : undefined;
+
+    const vedtakDateError = isVedtakDateInvalid(validationError)
+      ? getVedtakDateErrorMessage(data.type, error_messages.skjema)
+      : undefined;
+
+    const fritekstOrVedleggError = isFritekstOrVedleggMissing(validationError)
+      ? error_messages.skjema.vedleggEllerFritekstLoggedIn
+      : undefined;
+
+    const missingAttachments = getMissingAttachments(validationError, data.vedlegg);
+    const vedleggErrors =
+      missingAttachments.length === 0
+        ? undefined
+        : missingAttachments.map(({ id, tittel }) => ({ id, message: error_messages.attachment_missing(tittel) }));
+
+    const _errors: ErrorState = {
+      ...INITIAL_ERRORS,
+      [FormFieldsIds.VEDTAK_DATE]: vedtakDateError,
+      [FormFieldsIds.CASE_IS_AT_KA]: caseIsAtKaError,
+      [FormFieldsIds.FRITEKST_ELLER_VEDLEGG]: fritekstOrVedleggError,
+      [FormFieldsIds.VEDLEGG]: vedleggErrors,
+    };
+
+    const _isValid = validationError === undefined;
 
     setErrors(_errors);
-    setIsValid(_isValid);
+    setIsValid(_isValid ? ValidationStatus.VALID : ValidationStatus.INVALID);
 
     if (!_isValid) {
       appEvent(AppEventEnum.CASE_INVALID);
@@ -90,6 +124,8 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
 
     navigate(NEXT_PAGE_URL);
   };
+
+  const hasFieldErrors = Object.values(errors).some(isNotUndefined);
 
   const deleteAndReturn = () => deleteCase(data.id).then(redirectToNav);
 
@@ -107,7 +143,7 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
   return (
     <DigitalFormContainer
       activeStep={1}
-      isValid={isValid}
+      isValid={isValid === ValidationStatus.VALID}
       case={data}
       page_title={page_title[data.type]}
       steps={skjema.steps[data.type]}
@@ -156,28 +192,39 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
           resetError={reset}
           disabled={isSent}
         />
-
-        <BegrunnelseText
-          caseId={data.id}
-          value={data.fritekst}
-          type={data.type}
-          description={skjema.begrunnelse.begrunnelse_text.description[data.type]}
-          placeholder={skjema.begrunnelse.begrunnelse_text.placeholder[data.type]}
-          label={skjema.begrunnelse.begrunnelse_text.title[data.type]}
-          error={errors[FormFieldsIds.FRITEKST]}
-          modified={data.modifiedByUser}
-          disabled={isSent}
-        />
-
-        <AttachmentsSection
-          attachments={data.vedlegg}
-          caseId={data.id}
-          onDelete={deleteAttachment}
-          error={errors[FormFieldsIds.VEDLEGG]}
-          isSent={isSent}
-        />
+        <VStack
+          as={Fieldset}
+          id={FormFieldsIds.FRITEKST_ELLER_VEDLEGG}
+          legend={skjema.begrunnelse.begrunnelse_og_vedlegg}
+          hideLegend
+          gap="space-32"
+        >
+          <BegrunnelseText
+            caseId={data.id}
+            value={data.fritekst}
+            type={data.type}
+            description={skjema.begrunnelse.begrunnelse_text.description[data.type]}
+            placeholder={skjema.begrunnelse.begrunnelse_text.placeholder[data.type]}
+            label={skjema.begrunnelse.begrunnelse_text.title[data.type]}
+            error={errors[FormFieldsIds.FRITEKST_ELLER_VEDLEGG]}
+            modified={data.modifiedByUser}
+            disabled={isSent}
+          />
+          <AttachmentsSection
+            attachments={data.vedlegg}
+            caseId={data.id}
+            onDelete={deleteAttachment}
+            error={
+              errors[FormFieldsIds.VEDLEGG] === undefined
+                ? errors[FormFieldsIds.FRITEKST_ELLER_VEDLEGG]
+                : errors[FormFieldsIds.VEDLEGG]
+            }
+            isSent={isSent}
+          />
+        </VStack>
 
         <Errors {...errors} />
+        {isValid === ValidationStatus.INVALID && !hasFieldErrors ? <GenericError error={common.generic_error} /> : null}
 
         <CenteredContainer>
           {isSent ? null : (
@@ -196,6 +243,26 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
 };
 
 const NEXT_PAGE_URL = '../oppsummering';
+
+enum ValidationStatus {
+  NOT_VALIDATED = 'NOT_VALIDATED',
+  VALID = 'VALID',
+  INVALID = 'INVALID',
+}
+
+const GenericError = ({ error }: { error: string | null }) => {
+  if (error === null) {
+    return null;
+  }
+
+  return (
+    <LocalAlert status="error">
+      <LocalAlert.Header>
+        <LocalAlert.Title>{error}</LocalAlert.Title>
+      </LocalAlert.Header>
+    </LocalAlert>
+  );
+};
 
 const Next = ({
   type,

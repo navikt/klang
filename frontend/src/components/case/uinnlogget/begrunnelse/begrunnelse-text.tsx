@@ -4,7 +4,7 @@ import { Textarea, type TextareaProps } from '@navikt/ds-react';
 interface Props extends Omit<TextareaProps, 'label' | 'onError' | 'onChange'> {
   value: string;
   onChange: (value: string) => void;
-  error: string | undefined;
+  error?: string;
   label: string;
 }
 

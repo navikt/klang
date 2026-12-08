@@ -43,6 +43,7 @@ export const nb = {
       },
     },
     begrunnelse: {
+      begrunnelse_og_vedlegg: 'Begrunnelse og vedlegg',
       loggedOutModal: {
         loggedOut: 'Du ser ut til å ha blitt logget ut',
         login: 'Vil du forsøke å logge inn igjen?',
@@ -194,6 +195,7 @@ export const nb = {
         logged_in: 'Se over før du sender inn',
         not_logged_in: 'Se over',
       },
+      error_title: 'Du må gå tilbake og rette disse feilene før du kan sende inn',
       submit_error: {
         [CaseType.KLAGE]: 'Klarte ikke å sende inn klagen. Ukjent feil.',
         [CaseType.ANKE]: 'Klarte ikke å sende inn anken. Ukjent feil.',
@@ -534,6 +536,7 @@ export const nb = {
     [ErrorMessageKeys.FILENAME_TOO_LONG]: `Filen har et navn som er for langt. Prøv å gi filen et navn på maksimum ${MAX_FILENAME_LENGTH} tegn og last opp igjen.`,
     download: 'Klarte ikke å laste ned PDF. Vennligst prøv igjen senere.',
     could_not_add: 'Kunne ikke legge til',
+    attachment_missing: (tittel: string) => `Vedlegget «${tittel}» mangler. Last det opp på nytt.`,
     uploaded_files: 'Opplastede filer',
     skjema: {
       title: 'Feil i skjema',

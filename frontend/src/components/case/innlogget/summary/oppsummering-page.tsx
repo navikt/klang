@@ -15,7 +15,7 @@ import { useLanguage } from '@app/language/use-language';
 import { useTranslation } from '@app/language/use-translation';
 import { type Case, CaseStatus } from '@app/redux-api/case/types';
 import { Section } from '@app/styled-components/summary';
-import { BodyLong, Box, Button, ErrorMessage, Heading, HStack, VStack } from '@navikt/ds-react';
+import { BodyLong, Box, Button, ErrorSummary, Heading, HStack, VStack } from '@navikt/ds-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 
@@ -30,7 +30,7 @@ const DigitalCaseOppsummeringPage = ({ data }: Props) => {
   const lang = useLanguage();
   const validate = useCaseErrors(data.type);
   const [isValid] = validate(data);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<string[]>([]);
 
   useGoToBegrunnelseOnError(isValid);
 
@@ -93,7 +93,7 @@ const DigitalCaseOppsummeringPage = ({ data }: Props) => {
         <InfoBox variant="info">{skjema.summary.kvitteringInfo[data.type]}</InfoBox>
       )}
 
-      {getError(error)}
+      <SubmitErrors heading={skjema.summary.error_title} errors={errors} />
 
       <HStack justify="center" align="center" gap="space-16">
         {incompleteStatus ? (
@@ -101,7 +101,7 @@ const DigitalCaseOppsummeringPage = ({ data }: Props) => {
             {common.back}
           </Button>
         ) : null}
-        <FinalizeDigitalCase {...data} id={data.id} setError={setError} />
+        <FinalizeDigitalCase {...data} id={data.id} setErrors={setErrors} />
       </HStack>
 
       <PdfLink
@@ -116,10 +116,23 @@ const DigitalCaseOppsummeringPage = ({ data }: Props) => {
   );
 };
 
-const getError = (error: string | null) => {
-  if (error === null) {
+interface SubmitErrorsProps {
+  heading: string;
+  errors: string[];
+}
+
+const SubmitErrors = ({ heading, errors }: SubmitErrorsProps) => {
+  if (errors.length === 0) {
     return null;
   }
 
-  return <ErrorMessage spacing>{error}</ErrorMessage>;
+  return (
+    <ErrorSummary heading={heading}>
+      {errors.map((error) => (
+        <ErrorSummary.Item key={error} as={Link} to="../begrunnelse">
+          {error}
+        </ErrorSummary.Item>
+      ))}
+    </ErrorSummary>
+  );
 };
