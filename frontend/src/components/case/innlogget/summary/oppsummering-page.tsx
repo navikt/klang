@@ -121,5 +121,9 @@ const getError = (error: string | null) => {
     return null;
   }
 
-  return <ErrorMessage spacing>{error}</ErrorMessage>;
+  return (
+    <ErrorMessage spacing className="whitespace-pre-line">
+      {error}
+    </ErrorMessage>
+  );
 };
