@@ -1,38 +1,30 @@
-import { FormFieldsIds } from '@app/components/case/common/form-fields-ids';
-import { isNotNull, isNotUndefined } from '@app/functions/is-not-type-guards';
+import type { ErrorState } from '@app/hooks/errors/types';
 import { useTranslation } from '@app/language/use-translation';
 import { ErrorSummary } from '@navikt/ds-react';
 
-type Props = Record<FormFieldsIds, string | undefined>;
-
-const FORM_FIELD_IDS = Object.values(FormFieldsIds);
-
-export const Errors = (props: Props) => {
+export const Errors = (props: ErrorState) => {
   const { error_messages } = useTranslation();
 
-  const hasErrors = Object.values(props).some(isNotUndefined);
-
-  if (!hasErrors) {
+  if (Object.values(props).every((error) => error === undefined)) {
     return null;
   }
 
-  const errors = FORM_FIELD_IDS.map((id) => getErrorItem(`#${id}`, props[id])).filter(isNotNull);
-
-  if (errors.length === 0) {
-    return null;
-  }
+  const errors = Object.entries(props).map(([id, error]) => <ErrorItem key={id} id={id} error={error} />);
 
   return <ErrorSummary heading={error_messages.skjema.title}>{errors}</ErrorSummary>;
 };
 
-const getErrorItem = (href: string, error?: string | null) => {
-  if (error === null || error === undefined) {
-    return null;
-  }
+interface ErrorItemProps {
+  id: string;
+  error: string | { id: string; message: string }[] | undefined;
+}
 
-  return (
-    <ErrorSummary.Item key={href} href={href}>
-      {error}
+const ErrorItem = ({ id, error }: ErrorItemProps) => {
+  const errorMessages = typeof error === 'string' ? [{ id: error, message: error }] : (error ?? []);
+
+  return errorMessages.map((errorMessage) => (
+    <ErrorSummary.Item key={errorMessage.id} href={`#${id}`}>
+      {errorMessage.message}
     </ErrorSummary.Item>
-  );
+  ));
 };

@@ -17,7 +17,18 @@ import { AppEventEnum } from '@app/logging/action';
 import { appEvent } from '@app/logging/logger';
 import { CaseType } from '@app/redux-api/case/types';
 import { CenteredContainer } from '@app/styled-components/common';
-import { BodyShort, Box, Button, Checkbox, CheckboxGroup, GuidePanel, Heading, InlineMessage } from '@navikt/ds-react';
+import {
+  BodyShort,
+  Box,
+  Button,
+  Checkbox,
+  CheckboxGroup,
+  Fieldset,
+  GuidePanel,
+  Heading,
+  InlineMessage,
+  VStack,
+} from '@navikt/ds-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -114,24 +125,32 @@ export const SessionCaseBegrunnelsePage = () => {
         <InlineMessage status="warning">{common.login_copy_reminder}</InlineMessage>
       </Box>
 
-      <BegrunnelseText
-        value={data.fritekst}
-        description={skjema.begrunnelse.begrunnelse_text.description[type]}
-        placeholder={skjema.begrunnelse.begrunnelse_text.placeholder[type]}
-        label={skjema.begrunnelse.begrunnelse_text.title[type]}
-        onChange={(fritekst) => updateSessionCase({ fritekst })}
-        error={errors[FormFieldsIds.FRITEKST]}
-      />
-
-      <CheckboxGroup
-        value={data.hasVedlegg ? [HAS_VEDLEGG] : []}
-        error={errors[FormFieldsIds.VEDLEGG]}
-        onChange={(value: string[]) => updateSessionCase({ hasVedlegg: value.includes(HAS_VEDLEGG) })}
-        legend={common.has_attachments_label}
+      <VStack
+        as={Fieldset}
+        id={FormFieldsIds.FRITEKST_ELLER_VEDLEGG}
+        legend={skjema.begrunnelse.begrunnelse_og_vedlegg}
         hideLegend
+        gap="space-32"
       >
-        <Checkbox value={HAS_VEDLEGG}>{common.has_attachments_label}</Checkbox>
-      </CheckboxGroup>
+        <BegrunnelseText
+          value={data.fritekst}
+          description={skjema.begrunnelse.begrunnelse_text.description[type]}
+          placeholder={skjema.begrunnelse.begrunnelse_text.placeholder[type]}
+          label={skjema.begrunnelse.begrunnelse_text.title[type]}
+          onChange={(fritekst) => updateSessionCase({ fritekst })}
+          error={errors[FormFieldsIds.FRITEKST_ELLER_VEDLEGG]}
+        />
+
+        <CheckboxGroup
+          value={data.hasVedlegg ? [HAS_VEDLEGG] : []}
+          error={errors[FormFieldsIds.FRITEKST_ELLER_VEDLEGG]}
+          onChange={(value: string[]) => updateSessionCase({ hasVedlegg: value.includes(HAS_VEDLEGG) })}
+          legend={common.has_attachments_label}
+          hideLegend
+        >
+          <Checkbox value={HAS_VEDLEGG}>{common.has_attachments_label}</Checkbox>
+        </CheckboxGroup>
+      </VStack>
 
       <Errors {...errors} />
 

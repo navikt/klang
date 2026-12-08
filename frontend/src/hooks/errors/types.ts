@@ -2,7 +2,9 @@ import { FormFieldsIds } from '@app/components/case/common/form-fields-ids';
 import type { ISessionCase } from '@app/components/case/uinnlogget/types';
 import type { Case, CaseType } from '@app/redux-api/case/types';
 
-export type ErrorState = Record<FormFieldsIds, string | undefined>;
+export type ErrorState = Record<Exclude<FormFieldsIds, FormFieldsIds.VEDLEGG>, string | undefined> & {
+  [FormFieldsIds.VEDLEGG]: { id: string; message: string }[] | undefined;
+};
 
 export const INITIAL_ERRORS: ErrorState = {
   [FormFieldsIds.FNR_DNR_NPID]: undefined,
@@ -13,6 +15,7 @@ export const INITIAL_ERRORS: ErrorState = {
   [FormFieldsIds.SAKSNUMMER]: undefined,
   [FormFieldsIds.FRITEKST]: undefined,
   [FormFieldsIds.VEDLEGG]: undefined,
+  [FormFieldsIds.FRITEKST_ELLER_VEDLEGG]: undefined,
 };
 
 export type ValidateFn<T> = (data: T) => ErrorState;
