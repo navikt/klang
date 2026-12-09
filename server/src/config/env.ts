@@ -40,6 +40,9 @@ export const NAIS_NAMESPACE = requiredEnvString('NAIS_NAMESPACE', 'none');
 export const POD_NAME = requiredEnvString('OTEL_RESOURCE_ATTRIBUTES_POD_NAME', 'none');
 
 export const NAV_KLAGE_URL_DEV = 'https://www.ekstern.dev.nav.no/klage';
+const NAV_KLAGE_URL_PROD = 'https://www.nav.no/klage';
+
+export const getNavKlageUrl = (): string => (isDeployedToProd ? NAV_KLAGE_URL_PROD : NAV_KLAGE_URL_DEV);
 
 export const TEAM_LOG_PARAMS = {
   google_cloud_project: requiredEnvString('GOOGLE_CLOUD_PROJECT', isTest ? '' : undefined),

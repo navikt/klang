@@ -1,4 +1,4 @@
-import { isDeployed, isDeployedToProd, NAV_KLAGE_URL_DEV } from '@app/config/env';
+import { getNavKlageUrl, isDeployed, isDeployedToProd, NAV_KLAGE_URL_DEV } from '@app/config/env';
 import { indexFile } from '@app/index-file';
 import { INNSENDINGSYTELSER, Innsendingsytelse } from '@app/innsendingsytelser';
 import { getLogger } from '@app/logger';
@@ -19,6 +19,10 @@ export const NOT_FOUND_PLUGIN_ID = 'not-found';
 const HARMLESS_NOT_FOUND_PATHS = ['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png', '/'];
 
 const notFoundHandler = (req: FastifyRequest, reply: FastifyReply) => {
+  if (isFrontPage(req.url)) {
+    return reply.redirect(getNavKlageUrl(), 302);
+  }
+
   const harmless = HARMLESS_NOT_FOUND_PATHS.includes(req.url);
 
   log[harmless ? 'debug' : 'warn']({
