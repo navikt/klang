@@ -6,7 +6,7 @@ interface ContainerProps {
 }
 
 export const CenteredContainer = ({ children }: ContainerProps) => (
-  <HStack justify="center" align="center" gap="space-16">
+  <HStack justify="center" align="center" gap="space-16" wrap={false}>
     {children}
   </HStack>
 );
