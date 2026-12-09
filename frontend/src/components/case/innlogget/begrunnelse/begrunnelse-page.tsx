@@ -27,7 +27,8 @@ import {
 } from '@app/redux-api/case/api';
 import { type Case, CaseStatus, CaseType, type UpdateCaseFields } from '@app/redux-api/case/types';
 import { CenteredContainer } from '@app/styled-components/common';
-import { BodyLong, Button, GuidePanel, Loader, VStack } from '@navikt/ds-react';
+import { ExclamationmarkTriangleFillIcon } from '@navikt/aksel-icons';
+import { BodyLong, Button, GuidePanel, InfoCard, Loader, VStack } from '@navikt/ds-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
@@ -187,9 +188,7 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
             />
           )}
 
-          <Button as={Link} variant="primary" onClick={submitKlage} to={NEXT_PAGE_URL} disabled={user === undefined}>
-            {skjema.begrunnelse.next_button}
-          </Button>
+          <Next type={data.type} vedtakDate={data.vedtakDate} submitKlage={submitKlage} />
         </CenteredContainer>
       </VStack>
     </DigitalFormContainer>
@@ -197,3 +196,46 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
 };
 
 const NEXT_PAGE_URL = '../oppsummering';
+
+const Next = ({
+  type,
+  vedtakDate,
+  submitKlage,
+}: {
+  type: CaseType;
+  vedtakDate: string | null;
+  submitKlage: (e: React.MouseEvent<HTMLButtonElement>) => void;
+}) => {
+  const { skjema } = useTranslation();
+  const { data: user } = useUserRequired();
+
+  if (vedtakDate === null || new Date(vedtakDate).getFullYear() < 2027) {
+    return (
+      <Button as={Link} variant="primary" onClick={submitKlage} to={NEXT_PAGE_URL} disabled={user === undefined}>
+        {skjema.begrunnelse.next_button}
+      </Button>
+    );
+  }
+
+  if (type === CaseType.ANKE) {
+    return (
+      <InfoCard data-color="warning">
+        <InfoCard.Message icon={<ExclamationmarkTriangleFillIcon aria-hidden />}>
+          {skjema.begrunnelse.vedtak_date.anke_after_2027_warning}
+        </InfoCard.Message>
+      </InfoCard>
+    );
+  }
+
+  if (type === CaseType.ETTERSENDELSE_ANKE) {
+    return (
+      <InfoCard data-color="warning">
+        <InfoCard.Message icon={<ExclamationmarkTriangleFillIcon aria-hidden />}>
+          {skjema.begrunnelse.vedtak_date.ettersendelse_anke_after_2027_warning}
+        </InfoCard.Message>
+      </InfoCard>
+    );
+  }
+
+  return null;
+};

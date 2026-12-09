@@ -129,6 +129,16 @@ export const nb = {
           [CaseType.ETTERSENDELSE_KLAGE]: 'Vedtaksdato (valgfri)',
           [CaseType.ETTERSENDELSE_ANKE]: 'Dato for klagevedtaket fra Klageinstans',
         },
+        anke_after_2027_warning:
+          'Anke på vedtak datert 1. januar 2027 eller senere skal sendes direkte til Trygderetten.',
+        ettersendelse_anke_after_2027_warning: (
+          <>
+            Hvis du vil ettersende dokumentasjon i en anke som gjelder et vedtak fra Klageinstans datert 1. januar 2027
+            eller senere, må du ettersende dokumentasjonen direkte til Trygderetten. Du finner informasjon om hvordan du
+            ettersender dokumentasjon hos <Link href="https://trygderetten.no/">Trygderetten</Link>.
+          </>
+        ),
+        send_to_trygderetten: 'Send anke til Trygderetten',
       },
       klageenhet: {
         radio_title:
