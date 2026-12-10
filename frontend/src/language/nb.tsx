@@ -524,8 +524,7 @@ export const nb = {
     [ErrorMessageKeys.FILENAME_TOO_LONG]: `Filen har et navn som er for langt. Prøv å gi filen et navn på maksimum ${MAX_FILENAME_LENGTH} tegn og last opp igjen.`,
     download: 'Klarte ikke å laste ned PDF. Vennligst prøv igjen senere.',
     could_not_add: 'Kunne ikke legge til',
-    attachment_missing: (tittel: string) =>
-      `Vedlegget «${tittel}» mangler. Gå tilbake, slett vedlegget og last det opp på nytt.`,
+    attachment_missing: (tittel: string) => `Vedlegget «${tittel}» mangler. Slett vedlegget og last det opp på nytt.`,
     uploaded_files: 'Opplastede filer',
     skjema: {
       title: 'Feil i skjema',

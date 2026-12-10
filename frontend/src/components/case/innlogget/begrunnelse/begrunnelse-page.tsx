@@ -2,7 +2,7 @@ import { AttachmentsSection } from '@app/components/attachments/attachments';
 import { DigitalFormContainer } from '@app/components/case/common/digital/digital-form-container';
 import { Errors } from '@app/components/case/common/errors';
 import { EttersendelseKaEnhet } from '@app/components/case/common/ettersendelse-ka-enhet';
-import { FORM_FIELDS_IDS, FormFieldsIds } from '@app/components/case/common/form-fields-ids';
+import { FormFieldsIds } from '@app/components/case/common/form-fields-ids';
 import { DebouncedSaksnummer } from '@app/components/case/common/saksnummer';
 import { VedtakDate } from '@app/components/case/common/vedtak-date';
 import { BegrunnelseText } from '@app/components/case/innlogget/begrunnelse/begrunnelse-text';
@@ -10,7 +10,7 @@ import { SakenGjelderSummary } from '@app/components/case/innlogget/begrunnelse/
 import { SelectSakenGjelder } from '@app/components/case/innlogget/begrunnelse/select-saken-gjelder';
 import { CaseLoader } from '@app/components/case/innlogget/loader';
 import { DeleteCaseButton } from '@app/components/delete-case-button/delete-case-button';
-import { getValidationReason, isApiError, ValidationReason } from '@app/functions/is-api-error';
+import { getMissingAttachments, getValidationReason, isApiError, ValidationReason } from '@app/functions/is-api-error';
 import { redirectToNav } from '@app/functions/redirect-to-nav';
 import { type ErrorState, INITIAL_ERRORS } from '@app/hooks/errors/types';
 import { useCaseErrors } from '@app/hooks/errors/use-case-errors';
@@ -79,17 +79,22 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
     const [, frontendErrors] = validate(data);
     const { error: validationError } = await validateCase(data.id);
 
-    const backendFritekstError = isFritekstOrVedleggMissing(validationError)
+    const fritekstOrVedleggError = isFritekstOrVedleggMissing(validationError)
       ? error_messages.skjema.vedleggEllerFritekstLoggedIn
       : undefined;
-    const fritekstOrVedleggError = frontendErrors[FormFieldsIds.FRITEKST] ?? backendFritekstError;
+
+    const missingAttachments = getMissingAttachments(validationError, data.vedlegg);
+    const vedleggError =
+      missingAttachments.length === 0
+        ? fritekstOrVedleggError
+        : missingAttachments.map(({ tittel }) => error_messages.attachment_missing(tittel)).join(' ');
 
     const _errors: ErrorState = {
       ...frontendErrors,
       [FormFieldsIds.FRITEKST]: fritekstOrVedleggError,
-      [FormFieldsIds.VEDLEGG]: fritekstOrVedleggError,
+      [FormFieldsIds.VEDLEGG]: vedleggError,
     };
-    const _isValid = FORM_FIELDS_IDS.every((id) => _errors[id] === undefined);
+    const _isValid = Object.values(_errors).every((error) => error === undefined);
 
     setErrors(_errors);
     setIsValid(_isValid);

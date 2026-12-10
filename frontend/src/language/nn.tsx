@@ -520,8 +520,7 @@ export const nn: Translations = {
     [ErrorMessageKeys.FILENAME_TOO_LONG]: `Fila har eit namn som er for langt. Prøv å gje fila eit namn på maksimum ${MAX_FILENAME_LENGTH} teikn og last opp igjen.`,
     download: 'Klarte ikkje å laste ned PDF. Ver venleg og prøv på nytt seinare.',
     could_not_add: 'Kunne ikkje leggje til',
-    attachment_missing: (tittel: string) =>
-      `Vedlegget «${tittel}» manglar. Gå tilbake, slett vedlegget og last det opp på nytt.`,
+    attachment_missing: (tittel: string) => `Vedlegget «${tittel}» manglar. Slett vedlegget og last det opp på nytt.`,
     uploaded_files: 'Opplasta filer',
     skjema: {
       title: 'Feil i skjema',

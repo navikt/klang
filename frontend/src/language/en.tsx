@@ -526,7 +526,7 @@ export const en: Translations = {
     download: 'Failed to download PDF. Please try again later.',
     could_not_add: 'Could not add',
     attachment_missing: (tittel: string) =>
-      `The attachment "${tittel}" is missing. Go back, delete the attachment and upload it again.`,
+      `The attachment "${tittel}" is missing. Delete the attachment and upload it again.`,
     uploaded_files: 'Uploaded files',
     skjema: {
       title: 'Form is not complete',

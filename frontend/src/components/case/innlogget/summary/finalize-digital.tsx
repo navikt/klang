@@ -1,4 +1,10 @@
-import { getMissingAttachments, isValidationError } from '@app/functions/is-api-error';
+import { FormFieldsIds } from '@app/components/case/common/form-fields-ids';
+import {
+  getMissingAttachments,
+  getValidationReason,
+  isValidationError,
+  ValidationReason,
+} from '@app/functions/is-api-error';
 import { useTranslation } from '@app/language/use-translation';
 import { AppEventEnum } from '@app/logging/action';
 import { appEvent } from '@app/logging/logger';
@@ -44,12 +50,27 @@ export const FinalizeDigitalCase = ({ setError, status, id, fritekst, type, vedl
 
       if (isValidationError(error)) {
         const missingAttachments = getMissingAttachments(error, vedlegg);
+        const isFritekstOrVedleggMissing =
+          getValidationReason(error, FormFieldsIds.FRITEKST) ===
+          ValidationReason.REASON_OR_ATTACHMENT_MUST_BE_FILLED_OUT;
 
-        setError(
-          missingAttachments.length === 0
-            ? errorTranslation[type]
-            : missingAttachments.map(({ tittel }) => error_messages.attachment_missing(tittel)).join('\n'),
-        );
+        if (missingAttachments.length > 0) {
+          setError(missingAttachments.map(({ tittel }) => error_messages.attachment_missing(tittel)).join('\n'));
+          setIsLoading(false);
+
+          return;
+        }
+
+        if (isFritekstOrVedleggMissing) {
+          setError(error_messages.skjema.vedleggEllerFritekstLoggedIn);
+          setIsLoading(false);
+
+          return;
+        }
+      }
+
+      if (error !== undefined) {
+        setError(errorTranslation[type]);
         setIsLoading(false);
 
         return;
