@@ -128,6 +128,16 @@ export const en: Translations = {
           [CaseType.ETTERSENDELSE_KLAGE]: 'Date of decision (optional)',
           [CaseType.ETTERSENDELSE_ANKE]: 'Date of the complaint decision from Klageinstans',
         },
+        anke_after_2027_warning:
+          'Appeals against decisions dated January 1st 2027 or later must be sent directly to Trygderetten.',
+        ettersendelse_anke_after_2027_warning: (
+          <>
+            If you want to submit additional documentation in an appeal concerning a decision from Klageinstans dated
+            January 1st 2027 or later, you must submit the documentation directly to Trygderetten. You can find
+            information about how to submit documentation at <a href="https://trygderetten.no/">Trygderetten</a>.
+          </>
+        ),
+        send_to_trygderetten: 'Send appeal to Trygderetten',
       },
       klageenhet: {
         radio_title:
