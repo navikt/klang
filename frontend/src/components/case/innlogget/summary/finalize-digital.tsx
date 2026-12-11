@@ -1,3 +1,10 @@
+import { FormFieldsIds } from '@app/components/case/common/form-fields-ids';
+import {
+  getMissingAttachments,
+  getValidationReason,
+  isValidationError,
+  ValidationReason,
+} from '@app/functions/is-api-error';
 import { useTranslation } from '@app/language/use-translation';
 import { AppEventEnum } from '@app/logging/action';
 import { appEvent } from '@app/logging/logger';
@@ -19,7 +26,7 @@ interface Props {
 export const FinalizeDigitalCase = ({ setError, status, id, fritekst, type, vedlegg }: Props) => {
   const [finalizeKlage] = useFinalizeCaseMutation();
   const navigate = useNavigate();
-  const { skjema } = useTranslation();
+  const { skjema, error_messages } = useTranslation();
   const [loading, setIsLoading] = useState<boolean>(false);
 
   const errorTranslation = skjema.summary.submit_error;
@@ -39,7 +46,36 @@ export const FinalizeDigitalCase = ({ setError, status, id, fritekst, type, vedl
     setIsLoading(true);
 
     try {
-      await finalizeKlage(id);
+      const { error } = await finalizeKlage(id);
+
+      if (isValidationError(error)) {
+        const missingAttachments = getMissingAttachments(error, vedlegg);
+        const isFritekstOrVedleggMissing =
+          getValidationReason(error, FormFieldsIds.FRITEKST) ===
+          ValidationReason.REASON_OR_ATTACHMENT_MUST_BE_FILLED_OUT;
+
+        if (missingAttachments.length > 0) {
+          setError(missingAttachments.map(({ tittel }) => error_messages.attachment_missing(tittel)).join('\n'));
+          setIsLoading(false);
+
+          return;
+        }
+
+        if (isFritekstOrVedleggMissing) {
+          setError(error_messages.skjema.vedleggEllerFritekstLoggedIn);
+          setIsLoading(false);
+
+          return;
+        }
+      }
+
+      if (error !== undefined) {
+        setError(errorTranslation[type]);
+        setIsLoading(false);
+
+        return;
+      }
+
       appEvent(AppEventEnum.CASE_FINALIZE_DONE);
       navigate(NEXT_PAGE_URL);
     } catch (e) {

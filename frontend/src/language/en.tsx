@@ -525,6 +525,8 @@ export const en: Translations = {
     [ErrorMessageKeys.FILENAME_TOO_LONG]: `The file has a name that is too long. Try giving the file a name with a maximum of ${MAX_FILENAME_LENGTH} characters and upload again.`,
     download: 'Failed to download PDF. Please try again later.',
     could_not_add: 'Could not add',
+    attachment_missing: (tittel: string) =>
+      `The attachment "${tittel}" is missing. Delete the attachment and upload it again.`,
     uploaded_files: 'Uploaded files',
     skjema: {
       title: 'Form is not complete',

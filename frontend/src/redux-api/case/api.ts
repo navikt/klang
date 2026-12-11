@@ -114,6 +114,12 @@ export const caseApi = createApi({
         }
       },
     }),
+    validateCase: builder.mutation<void, string>({
+      query: (id) => ({
+        method: 'POST',
+        url: `/klanker/${id}/validate`,
+      }),
+    }),
     finalizeCase: builder.mutation<FinalizedCase, string>({
       query: (id) => ({
         method: 'POST',
@@ -189,6 +195,7 @@ export const {
   useResumeOrCreateCaseMutation,
   useUpdateCaseMutation,
   useDeleteCaseMutation,
+  useValidateCaseMutation,
   useFinalizeCaseMutation,
   useUploadAttachmentMutation,
   useDeleteAttachmentMutation,

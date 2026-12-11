@@ -16,7 +16,11 @@ export const Errors = (props: Props) => {
     return null;
   }
 
-  const errors = FORM_FIELD_IDS.map((id) => getErrorItem(`#${id}`, props[id])).filter(isNotNull);
+  const errors = FORM_FIELD_IDS.filter(
+    (id) => id !== FormFieldsIds.VEDLEGG || props[id] !== props[FormFieldsIds.FRITEKST],
+  )
+    .map((id) => getErrorItem(`#${id}`, props[id]))
+    .filter(isNotNull);
 
   if (errors.length === 0) {
     return null;

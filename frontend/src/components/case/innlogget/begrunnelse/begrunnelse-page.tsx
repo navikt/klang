@@ -10,9 +10,9 @@ import { SakenGjelderSummary } from '@app/components/case/innlogget/begrunnelse/
 import { SelectSakenGjelder } from '@app/components/case/innlogget/begrunnelse/select-saken-gjelder';
 import { CaseLoader } from '@app/components/case/innlogget/loader';
 import { DeleteCaseButton } from '@app/components/delete-case-button/delete-case-button';
-import { isApiError } from '@app/functions/is-api-error';
+import { getMissingAttachments, getValidationReason, isApiError, ValidationReason } from '@app/functions/is-api-error';
 import { redirectToNav } from '@app/functions/redirect-to-nav';
-import { INITIAL_ERRORS } from '@app/hooks/errors/types';
+import { type ErrorState, INITIAL_ERRORS } from '@app/hooks/errors/types';
 import { useCaseErrors } from '@app/hooks/errors/use-case-errors';
 import { useUserRequired } from '@app/hooks/use-user';
 import { useLanguage } from '@app/language/use-language';
@@ -24,6 +24,7 @@ import {
   useDeleteCaseMutation,
   useResumeOrCreateCaseMutation,
   useUpdateCaseMutation,
+  useValidateCaseMutation,
 } from '@app/redux-api/case/api';
 import { type Case, CaseStatus, CaseType, type UpdateCaseFields } from '@app/redux-api/case/types';
 import { CenteredContainer } from '@app/styled-components/common';
@@ -42,7 +43,7 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
   const language = useLanguage();
   const { data: user } = useUserRequired();
 
-  const { skjema } = useTranslation();
+  const { skjema, error_messages } = useTranslation();
 
   const [updateCase, { isError, reset, error }] = useUpdateCaseMutation({ fixedCacheKey: data.id });
   const [deleteAttachment] = useDeleteAttachmentMutation();
@@ -51,6 +52,7 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
     fixedCacheKey: user?.folkeregisteridentifikator.identifikasjonsnummer,
   });
   const validate = useCaseErrors(data.type);
+  const [validateCase] = useValidateCaseMutation();
 
   const [errors, setErrors] = useState(INITIAL_ERRORS);
   const [isValid, setIsValid] = useState(false);
@@ -74,7 +76,25 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
 
     appEvent(AppEventEnum.CASE_SUBMIT);
 
-    const [_isValid, _errors] = validate(data);
+    const [, frontendErrors] = validate(data);
+    const { error: validationError } = await validateCase(data.id);
+
+    const fritekstOrVedleggError = isFritekstOrVedleggMissing(validationError)
+      ? error_messages.skjema.vedleggEllerFritekstLoggedIn
+      : undefined;
+
+    const missingAttachments = getMissingAttachments(validationError, data.vedlegg);
+    const vedleggError =
+      missingAttachments.length === 0
+        ? fritekstOrVedleggError
+        : missingAttachments.map(({ tittel }) => error_messages.attachment_missing(tittel)).join(' ');
+
+    const _errors: ErrorState = {
+      ...frontendErrors,
+      [FormFieldsIds.FRITEKST]: fritekstOrVedleggError,
+      [FormFieldsIds.VEDLEGG]: vedleggError,
+    };
+    const _isValid = Object.values(_errors).every((error) => error === undefined);
 
     setErrors(_errors);
     setIsValid(_isValid);
@@ -197,3 +217,6 @@ const RenderCasebegrunnelsePage = ({ data }: Props) => {
 };
 
 const NEXT_PAGE_URL = '../oppsummering';
+
+const isFritekstOrVedleggMissing = (error: unknown): boolean =>
+  getValidationReason(error, FormFieldsIds.FRITEKST) === ValidationReason.REASON_OR_ATTACHMENT_MUST_BE_FILLED_OUT;
