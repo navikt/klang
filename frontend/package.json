@@ -7,9 +7,9 @@
   "scripts": {
     "start": "vite --base=/ & tsc --watch",
     "dev": "bun start",
-    "build": "vite build && bun run copy:robots",
-    "build:local": "vite --base=/ build && bun run copy:robots",
-    "copy:robots": "cp assets/robots.txt dist/assets/robots.txt",
+    "build": "vite build && bun run copy:static-files",
+    "build:local": "vite --base=/ build && bun run copy:static-files",
+    "copy:static-files": "cp assets/robots.txt assets/favicon/favicon.ico assets/favicon/apple-touch-icon.png dist/assets/",
     "typecheck": "tsc",
     "lint": "biome check"
   },

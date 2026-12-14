@@ -16,16 +16,12 @@ const log = getLogger('not-found-plugin');
 
 export const NOT_FOUND_PLUGIN_ID = 'not-found';
 
-const HARMLESS_NOT_FOUND_PATHS = ['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed.png', '/'];
-
 const notFoundHandler = (req: FastifyRequest, reply: FastifyReply) => {
   if (isFrontPage(req.url)) {
     return reply.redirect(getNavKlageUrl(), 302);
   }
 
-  const harmless = HARMLESS_NOT_FOUND_PATHS.includes(req.url);
-
-  log[harmless ? 'debug' : 'warn']({
+  log.warn({
     msg: 'Invalid URL. Responding with 404 page.',
     data: {
       url: req.url,
