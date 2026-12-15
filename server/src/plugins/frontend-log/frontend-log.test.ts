@@ -2,8 +2,6 @@ import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { mockLogger, testLogger } from '@app/test/mock-logger';
 import Fastify from 'fastify';
 
-process.env.NAIS_CLUSTER_NAME = 'local';
-
 mockLogger();
 
 const { frontendLogPlugin } = await import('@app/plugins/frontend-log/frontend-log');

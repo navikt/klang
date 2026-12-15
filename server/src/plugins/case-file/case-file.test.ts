@@ -4,8 +4,6 @@ import { mockLogger } from '@app/test/mock-logger';
 import Fastify from 'fastify';
 import fastifyPlugin from 'fastify-plugin';
 
-process.env.NAIS_CLUSTER_NAME = 'local';
-
 const VALID_TOKEN = 'valid-token';
 const OBO_TOKEN = 'obo-token';
 const getIndexFile = (status: number | string) =>

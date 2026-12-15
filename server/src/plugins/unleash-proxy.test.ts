@@ -2,8 +2,6 @@ import { afterEach, describe, expect, it, mock, spyOn } from 'bun:test';
 import { mockLogger } from '@app/test/mock-logger';
 import Fastify from 'fastify';
 
-process.env.NAIS_CLUSTER_NAME = 'local';
-
 mockLogger();
 
 const { UNLEASH_PROXY_URL, unleashProxyPlugin } = await import('@app/plugins/unleash-proxy');
