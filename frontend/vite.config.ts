@@ -18,7 +18,7 @@ export default defineConfig({
         changeOrigin: true,
         headers: { Origin: 'https://klage.intern.dev.nav.no' },
       },
-      // Legacy paths are redirected by the server (redirect-legacy-paths plugin). Case-insensitive, like the server.
+      // Legacy paths are redirected by the server (redirects plugin). Case-insensitive, like the server.
       '^/(?i:(nb|nn|en)/(ettersendelse/klage/[^/?]+(/[^/?]+)?/?|[^/?]+/(uinnlogget|ny)/[^/?]+(/[^?]*)?))(\\?|$)': {
         target: 'https://klage.intern.dev.nav.no',
         changeOrigin: true,

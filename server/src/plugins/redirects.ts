@@ -1,16 +1,17 @@
+import { getNavKlageUrl } from '@app/config/env';
 import { LOWER_CASE_INNSENDINGSYTELSER } from '@app/innsendingsytelser';
 import { getLogger } from '@app/logger';
 import { COMMON_STEPS, LANGUAGES } from '@app/plugins/serve-index/segments';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import fastifyPlugin from 'fastify-plugin';
 
-export const REDIRECT_LEGACY_PATHS_PLUGIN_ID = 'redirect-legacy-paths';
+export const REDIRECTS_PLUGIN_ID = 'redirects';
 
 const YTELSER = new Set(LOWER_CASE_INNSENDINGSYTELSER);
 
 const isLanguage = (lang: string): boolean => LANGUAGES.some((l) => l === lang);
 
-const log = getLogger('redirect-legacy-paths-plugin');
+const log = getLogger('redirects-plugin');
 
 const getQuery = (url: string): string => {
   const index = url.indexOf('?');
@@ -93,8 +94,14 @@ const ettersendelseKlageRedirectHandler = (
   return reply.redirect(redirectPath);
 };
 
-export const redirectLegacyPathsPlugin = fastifyPlugin(
+export const redirectsPlugin = fastifyPlugin(
   async (app) => {
+    for (const lang of LANGUAGES) {
+      app.get(`/${lang}`, async (_, reply) => reply.redirect(getNavKlageUrl(lang), 302));
+    }
+
+    app.get('/informasjonskapsler', async (_, reply) => reply.redirect('https://www.nav.no/informasjonskapsler', 302));
+
     app.get('/:lang/ettersendelse/klage/:ytelse', ettersendelseKlageRedirectHandler);
     app.get('/:lang/ettersendelse/klage/:ytelse/:step', ettersendelseKlageRedirectHandler);
     app.get('/:lang/:type/uinnlogget/:ytelseOrTema', redirectHandler);
@@ -102,5 +109,5 @@ export const redirectLegacyPathsPlugin = fastifyPlugin(
     app.get('/:lang/:type/ny/:ytelseOrTema', redirectHandler);
     app.get('/:lang/:type/ny/:ytelseOrTema/*', redirectHandler);
   },
-  { fastify: '5', name: REDIRECT_LEGACY_PATHS_PLUGIN_ID },
+  { fastify: '5', name: REDIRECTS_PLUGIN_ID },
 );

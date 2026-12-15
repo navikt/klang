@@ -7,6 +7,8 @@ import fastifyPlugin from 'fastify-plugin';
 
 export const HTTP_LOGGER_PLUGIN_ID = 'http-logger';
 
+const QUERY_OR_FRAGMENT_REGEX = /[?#]/;
+
 export const httpLoggerPlugin = fastifyPlugin(
   async (app) => {
     app.addHook('onResponse', async (req, res) => {
@@ -33,6 +35,8 @@ export const httpLoggerPlugin = fastifyPlugin(
         request_content_type: req.headers['content-type'],
         response_content_length: res.getHeader('content-length'),
         response_content_type: res.getHeader('content-type'),
+        referer: req.headers.referer?.split(QUERY_OR_FRAGMENT_REGEX, 1)[0],
+        user_agent: req.headers['user-agent'],
       });
     });
   },
