@@ -4,15 +4,15 @@ import Fastify from 'fastify';
 
 mockLogger();
 
-const { redirectLegacyPathsPlugin } = await import('./redirect-legacy-paths');
+const { redirectsPlugin } = await import('./redirects');
 
 const buildApp = async () => {
   const app = Fastify();
-  await app.register(redirectLegacyPathsPlugin);
+  await app.register(redirectsPlugin);
   return app;
 };
 
-describe('redirect-legacy-paths', () => {
+describe('redirects', () => {
   for (const prefix of ['uinnlogget', 'ny']) {
     describe(prefix, () => {
       it(`should redirect /:lang/:type/${prefix}/:ytelse to /:lang/:type/:ytelse`, async () => {

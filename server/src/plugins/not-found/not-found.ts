@@ -21,16 +21,6 @@ const notFoundHandler = (req: FastifyRequest, reply: FastifyReply) => {
     return reply.redirect(getNavKlageUrl(), 302);
   }
 
-  log.warn({
-    msg: 'Invalid URL. Responding with 404 page.',
-    data: {
-      url: req.url,
-      referer: req.headers.referer ?? 'undefined',
-      referrer: req.headers.referrer ?? 'undefined',
-      user_agent: req.headers['user-agent'] ?? 'undefined',
-    },
-  });
-
   notFoundCounter.inc({
     url: removeSaksnummer(req.url),
   });

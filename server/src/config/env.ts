@@ -1,4 +1,5 @@
 import { NAIS_CLUSTER_NAME, PORT } from '@app/config/config';
+import { Language } from '@app/plugins/serve-index/segments';
 import { requiredEnvString } from './env-var';
 
 const getEnvironmentVersion = <T>(local: T, development: T, production: T): T => {
@@ -42,7 +43,11 @@ export const POD_NAME = requiredEnvString('OTEL_RESOURCE_ATTRIBUTES_POD_NAME', '
 export const NAV_KLAGE_URL_DEV = 'https://www.ekstern.dev.nav.no/klage';
 const NAV_KLAGE_URL_PROD = 'https://www.nav.no/klage';
 
-export const getNavKlageUrl = (): string => (isDeployedToProd ? NAV_KLAGE_URL_PROD : NAV_KLAGE_URL_DEV);
+export const getNavKlageUrl = (lang: Language = Language.NB): string => {
+  const url = isDeployedToProd ? NAV_KLAGE_URL_PROD : NAV_KLAGE_URL_DEV;
+
+  return lang === Language.NB ? url : `${url}/${lang}`;
+};
 
 export const TEAM_LOG_PARAMS = {
   google_cloud_project: requiredEnvString('GOOGLE_CLOUD_PROJECT', isTest ? '' : undefined),
