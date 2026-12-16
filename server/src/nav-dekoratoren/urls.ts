@@ -17,10 +17,10 @@ const externalUrls: NaisUrls = {
 };
 
 const serviceUrls: NaisUrls = {
-  prod: 'http://nav-dekoratoren.personbruker',
-  dev: 'http://nav-dekoratoren.personbruker',
-  beta: 'http://nav-dekoratoren-beta.personbruker',
-  betaTms: 'http://nav-dekoratoren-beta-tms.personbruker',
+  prod: 'http://nav-dekoratoren.navno',
+  dev: 'http://nav-dekoratoren.navno',
+  beta: 'http://nav-dekoratoren-beta.navno',
+  betaTms: 'http://nav-dekoratoren-beta-tms.navno',
   devNext: 'http://decorator-next.personbruker',
   prodNext: 'http://decorator-next.personbruker',
 };
