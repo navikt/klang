@@ -44,7 +44,7 @@ spec:
         - application: klage-kodeverk-api
         - application: klage-unleash-proxy
         - application: nav-dekoratoren
-          namespace: personbruker
+          namespace: navno
         - application: logging
           namespace: nais-system
       external:
