@@ -9,7 +9,8 @@ export const REDIRECTS_PLUGIN_ID = 'redirects';
 
 const YTELSER = new Set(LOWER_CASE_INNSENDINGSYTELSER);
 
-const isLanguage = (lang: string): boolean => LANGUAGES.some((l) => l === lang);
+// Returns the known language rather than the user input, so the redirect path can never point to another host.
+const getLanguage = (lang: string) => LANGUAGES.find((l) => l === lang.toLowerCase());
 
 const log = getLogger('redirects-plugin');
 
@@ -28,11 +29,11 @@ interface LegacyParams {
 const redirectHandler = (req: FastifyRequest<{ Params: LegacyParams }>, reply: FastifyReply) => {
   const { type, ytelseOrTema } = req.params;
   const rest = req.params['*'] ?? '';
-  const lang = req.params.lang.toLowerCase();
+  const lang = getLanguage(req.params.lang);
   const lowerCaseYtelseOrTema = ytelseOrTema.toLowerCase();
 
   // Prevents open redirects, e.g. `/%2Fexample.org/...` redirecting to `//example.org/...`.
-  if (!isLanguage(lang)) {
+  if (lang === undefined) {
     return reply.callNotFound();
   }
 
@@ -78,11 +79,11 @@ const ettersendelseKlageRedirectHandler = (
   reply: FastifyReply,
 ) => {
   const { ytelse, step } = req.params;
-  const lang = req.params.lang.toLowerCase();
+  const lang = getLanguage(req.params.lang);
   const lowerCaseYtelse = ytelse.toLowerCase();
   const lowerCaseStep = step?.toLowerCase();
 
-  if (!isLanguage(lang) || !YTELSER.has(lowerCaseYtelse) || (lowerCaseStep !== undefined && !isStep(lowerCaseStep))) {
+  if (lang === undefined || !YTELSER.has(lowerCaseYtelse) || (lowerCaseStep !== undefined && !isStep(lowerCaseStep))) {
     return reply.callNotFound();
   }
 
