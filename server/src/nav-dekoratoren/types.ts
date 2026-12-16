@@ -22,8 +22,7 @@ export type DecoratorBreadcrumb = {
 export type DecoratorNaisEnv = 'prod' | 'dev' | 'beta' | 'betaTms' | 'devNext' | 'prodNext';
 
 export type DecoratorEnvProps =
-  | { env: 'localhost'; localUrl: string }
-  | { env: DecoratorNaisEnv; serviceDiscovery?: boolean };
+  { env: 'localhost'; localUrl: string } | { env: DecoratorNaisEnv; serviceDiscovery?: boolean };
 
 export type DecoratorFetchProps = {
   params?: DecoratorParams;
