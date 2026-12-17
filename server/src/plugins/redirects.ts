@@ -14,6 +14,9 @@ const getLanguage = (lang: string) => LANGUAGES.find((l) => l === lang.toLowerCa
 
 const log = getLogger('redirects-plugin');
 
+// Pages on nav.no that are requested from klage.nav.no, e.g. through relative links in Dekoratøren's consent banner.
+const NAV_NO_PATHS = ['/informasjonskapsler', '/informasjonskapsler/en', '/personvernombudet'];
+
 const getQuery = (url: string): string => {
   const index = url.indexOf('?');
   return index === -1 ? '' : url.slice(index);
@@ -101,7 +104,9 @@ export const redirectsPlugin = fastifyPlugin(
       app.get(`/${lang}`, async (_, reply) => reply.redirect(getNavKlageUrl(lang), 302));
     }
 
-    app.get('/informasjonskapsler', async (_, reply) => reply.redirect('https://www.nav.no/informasjonskapsler', 302));
+    for (const path of NAV_NO_PATHS) {
+      app.get(path, async (_, reply) => reply.redirect(`https://www.nav.no${path}`, 302));
+    }
 
     app.get('/:lang/ettersendelse/klage/:ytelse', ettersendelseKlageRedirectHandler);
     app.get('/:lang/ettersendelse/klage/:ytelse/:step', ettersendelseKlageRedirectHandler);
