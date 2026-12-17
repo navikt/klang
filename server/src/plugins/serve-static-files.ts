@@ -12,6 +12,10 @@ export const serveStaticFilesPlugin = fastifyPlugin(
     app.get('/:icon(^apple-touch-icon[\\dx-]*(precomposed)?\\.png$)', async (_, reply) =>
       reply.redirect('https://cdn.nav.no/klage/klang/assets/apple-touch-icon.png', 301),
     );
+    // Google checks for Android app links. An empty list means no associated apps.
+    app.get('/.well-known/assetlinks.json', async (_, reply) =>
+      reply.header('cache-control', 'public, max-age=86400').send([]),
+    );
   },
   { fastify: '5', name: SERVE_ROBOTS_PLUGIN_ID },
 );

@@ -114,6 +114,17 @@ describe('redirects', () => {
     });
   });
 
+  describe('nav.no pages', () => {
+    for (const path of ['/informasjonskapsler/en', '/personvernombudet']) {
+      it(`should redirect ${path} to nav.no`, async () => {
+        const app = await buildApp();
+        const res = await app.inject({ method: 'GET', url: path });
+        expect(res.statusCode).toBe(302);
+        expect(res.headers.location).toBe(`https://www.nav.no${path}`);
+      });
+    }
+  });
+
   describe('language', () => {
     for (const url of ['/%2Fexample.org/klage/uinnlogget/dagpenger', '/%2Fexample.org/ettersendelse/klage/dagpenger']) {
       it(`should not redirect to another host for ${url}`, async () => {
