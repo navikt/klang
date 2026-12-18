@@ -1,4 +1,5 @@
 import { getDuration } from '@app/helpers/duration';
+import { isBot } from '@app/helpers/is-bot';
 import { getTraceContext } from '@app/helpers/trace-context';
 import { type AnyObject, getLogger } from '@app/logger';
 import { PROXY_VERSION_PLUGIN_ID } from '@app/plugins/proxy-version';
@@ -22,6 +23,7 @@ export const httpLoggerPlugin = fastifyPlugin(
       const { client_version, startTime } = req;
 
       const responseTime = getDuration(startTime);
+      const userAgent = req.headers['user-agent'];
 
       logHttpRequest({
         method: req.method,
@@ -36,7 +38,8 @@ export const httpLoggerPlugin = fastifyPlugin(
         response_content_length: res.getHeader('content-length'),
         response_content_type: res.getHeader('content-type'),
         referer: req.headers.referer?.split(QUERY_OR_FRAGMENT_REGEX, 1)[0],
-        user_agent: req.headers['user-agent'],
+        user_agent: userAgent,
+        is_bot: isBot(userAgent),
       });
     });
   },
@@ -57,6 +60,7 @@ interface HttpData extends AnyObject {
   span_id: string | undefined;
   client_version: string | undefined;
   responseTime: number;
+  is_bot: boolean;
 }
 
 const logHttpRequest = ({ trace_id, span_id, client_version, ...data }: HttpData) => {
@@ -68,7 +72,8 @@ const logHttpRequest = ({ trace_id, span_id, client_version, ...data }: HttpData
     return;
   }
 
-  if (data.status_code >= 400) {
+  // Client errors from bots, e.g. 404s from crawlers and scanners, are not actionable.
+  if (data.status_code >= 400 && !data.is_bot) {
     httpLogger.warn({ msg, trace_id, span_id, data, client_version });
 
     return;
